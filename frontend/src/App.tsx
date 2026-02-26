@@ -13,8 +13,9 @@ import ChatInterface from './features/chat/ChatInterface';
 import Dashboard from './features/dashboard/Dashboard';
 import HomePage from './features/home/HomePage';
 import { Button } from './components/ui/button';
-import { Search, Loader2, Book, Menu, Sun, BookOpen, Code, Sparkles, Plus } from 'lucide-react';
+import { Search, Loader2, Book, Menu, Sun, BookOpen, Code, Globe, Sparkles, Plus } from 'lucide-react';
 import { IDEPanel } from './features/ide/IDEPanel';
+import { WebBrowser } from './features/web-broswer/WebBroswer';
 import { GenerateGraphDialog } from './features/graph/GenerateGraphDialog';
 import { ScrollArea } from './components/ui/scroll-area';
 import { Card, CardContent, CardHeader, CardTitle } from './components/ui/card';
@@ -77,6 +78,7 @@ function App() {
   const [showPlanPanel, setShowPlanPanel] = useState(true);
   const [showGraphPanel, setShowGraphPanel] = useState(true);
   const [showIDE, setShowIDE] = useState(false);
+  const [showWebBrowser, setShowWebBrowser] = useState(false);
   const [showHistory, setShowHistory] = useState(true);
   const [previousGraphState, setPreviousGraphState] = useState(true);
   
@@ -724,6 +726,7 @@ ${evaluation.analysis}
                                     setPreviousGraphState(showGraphPanel);
                                     setShowIDE(true);
                                     setShowGraphPanel(false);
+                                    setShowWebBrowser(false);
                                 } else {
                                     setShowIDE(false);
                                     setShowGraphPanel(previousGraphState);
@@ -735,13 +738,37 @@ ${evaluation.analysis}
                             <Code className="mr-2 h-4 w-4" />
                             IDE
                         </Button>
+                        
+                        <Button
+                            variant={showWebBrowser ? "secondary" : "ghost"}
+                            size="sm"
+                            onClick={() => {
+                                if (!showWebBrowser) {
+                                    setPreviousGraphState(showGraphPanel);
+                                    setShowWebBrowser(true);
+                                    setShowGraphPanel(false);
+                                    setShowIDE(false);
+                                } else {
+                                    setShowWebBrowser(false);
+                                    setShowGraphPanel(previousGraphState);
+                                }
+                            }}
+                            className={showWebBrowser ? "bg-white shadow-sm text-purple-700 rounded-xl" : "text-muted-foreground hover:bg-white/50 rounded-xl"}
+                            title="Open Browser"
+                        >
+                            <Globe className="mr-2 h-4 w-4" />
+                            Web
+                        </Button>
 
                         <Button 
                             variant={showGraphPanel ? "secondary" : "ghost"}
                             size="sm" 
                             onClick={() => {
                                 setShowGraphPanel(!showGraphPanel);
-                                if (!showGraphPanel) setShowIDE(false); 
+                                if (!showGraphPanel) {
+                                    setShowIDE(false);
+                                    setShowWebBrowser(false);
+                                }
                             }}
                             className={showGraphPanel ? "bg-white shadow-sm text-slate-700 rounded-xl" : "text-muted-foreground hover:bg-white/50 rounded-xl"}
                         >
@@ -875,12 +902,14 @@ ${evaluation.analysis}
                         </ResizablePanel>
                         
                         
-                        {(showGraphPanel || showIDE) && (
+                        {(showGraphPanel || showIDE || showWebBrowser) && (
                             <>
                                 <ResizableHandle withHandle className="bg-black dark:bg-transparent opacity-80 dark:opacity-50 hover:opacity-100 w-[1.5px] relative z-10" />
                                 <ResizablePanel defaultSize={teachingPlan && !isPlanView ? "40" : "60"} minSize="10">
                                     {showIDE ? (
                                         <IDEPanel />
+                                    ) : showWebBrowser ? (
+                                        <WebBrowser />
                                     ) : (
                                         <div className="h-full relative bg-transparent">
                                             <KnowledgeGraph 
